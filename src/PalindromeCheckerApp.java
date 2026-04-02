@@ -1,19 +1,42 @@
-public class PalindromeCheckerApp {
-        public static void main(String[] args){
-                String input = "madam";
+import java.util.Scanner;
 
+public class PalindromeCheckerApp {
+
+        public static void main(String[] args) {
+
+                Scanner scanner = new Scanner(System.in);
+
+                System.out.print("Enter a string: ");
+                String input = scanner.nextLine();
+
+                // Step 1: Normalize string
+                // Remove spaces and convert to lowercase
+                String normalized = input.replaceAll("\\s+", "").toLowerCase();
+
+                // Step 2: Convert to char array
+                char[] chars = normalized.toCharArray();
+
+                // Step 3: Two-pointer check
+                int start = 0;
+                int end = chars.length - 1;
                 boolean isPalindrome = true;
 
-                for (int i = 0; i < input.length() / 2; i++) {
-
-
-                        if (input.charAt(i) != input.charAt(input.length() - 1 - i)) {
+                while (start < end) {
+                        if (chars[start] != chars[end]) {
                                 isPalindrome = false;
                                 break;
                         }
+                        start++;
+                        end--;
                 }
 
-                System.out.println("Input text: " + input);
-                System.out.println("Is it a Palindrome? : " + isPalindrome);
+                // Step 4: Output result
+                if (isPalindrome) {
+                        System.out.println("The given string is a Palindrome (ignoring case & spaces).");
+                } else {
+                        System.out.println("The given string is NOT a Palindrome.");
+                }
+
+                scanner.close();
         }
 }
