@@ -1,5 +1,30 @@
 import java.util.Scanner;
 
+// Service class (Encapsulation)
+class PalindromeChecker {
+
+        // Method to check palindrome
+        public boolean checkPalindrome(String input) {
+
+                // Convert string to char array
+                char[] chars = input.toCharArray();
+
+                int start = 0;
+                int end = chars.length - 1;
+
+                // Two-pointer logic
+                while (start < end) {
+                        if (chars[start] != chars[end]) {
+                                return false;
+                        }
+                        start++;
+                        end--;
+                }
+
+                return true;
+        }
+}
+
 public class PalindromeCheckerApp {
 
         public static void main(String[] args) {
@@ -9,30 +34,15 @@ public class PalindromeCheckerApp {
                 System.out.print("Enter a string: ");
                 String input = scanner.nextLine();
 
-                // Step 1: Normalize string
-                // Remove spaces and convert to lowercase
-                String normalized = input.replaceAll("\\s+", "").toLowerCase();
+                // Create object of service class
+                PalindromeChecker checker = new PalindromeChecker();
 
-                // Step 2: Convert to char array
-                char[] chars = normalized.toCharArray();
+                // Call method
+                boolean result = checker.checkPalindrome(input);
 
-                // Step 3: Two-pointer check
-                int start = 0;
-                int end = chars.length - 1;
-                boolean isPalindrome = true;
-
-                while (start < end) {
-                        if (chars[start] != chars[end]) {
-                                isPalindrome = false;
-                                break;
-                        }
-                        start++;
-                        end--;
-                }
-
-                // Step 4: Output result
-                if (isPalindrome) {
-                        System.out.println("The given string is a Palindrome (ignoring case & spaces).");
+                // Output
+                if (result) {
+                        System.out.println("The given string is a Palindrome.");
                 } else {
                         System.out.println("The given string is NOT a Palindrome.");
                 }
