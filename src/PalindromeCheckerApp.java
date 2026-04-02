@@ -4,26 +4,33 @@ public class PalindromeCheckerApp {
 
                 Scanner scanner = new Scanner(System.in);
 
-                // Input from user
                 System.out.print("Enter a string: ");
                 String input = scanner.nextLine();
 
-                // Step 1: Reverse the string using loop
-                String reversed = "";
+                // Convert string to character array
+                char[] chars = input.toCharArray();
 
-                for (int i = input.length() - 1; i >= 0; i--) {
-                        reversed = reversed + input.charAt(i);
+                // Two-pointer approach
+                int start = 0;
+                int end = chars.length - 1;
+
+                boolean isPalindrome = true;
+
+                while (start < end) {
+                        if (chars[start] != chars[end]) {
+                                isPalindrome = false;
+                                break;
+                        }
+                        start++;
+                        end--;
                 }
 
-                // Step 2: Compare original and reversed
-                if (input.equals(reversed)) {
-                        System.out.println("The string is a PALINDROME.");
+                // Output result
+                if (isPalindrome) {
+                        System.out.println("The given string is a Palindrome.");
                 } else {
-                        System.out.println("The string is NOT a palindrome.");
+                        System.out.println("The given string is NOT a Palindrome.");
                 }
-
-                // Step 3: Display reversed string
-                System.out.println("Reversed string: " + reversed);
 
                 scanner.close();
 
