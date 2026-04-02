@@ -1,129 +1,64 @@
 import java.util.Scanner;
 
-// Strategy Interface
-interface PalindromeStrategy {
-        boolean check(String input);
-}
+// Custom Stack
+class CharStack {
+        char[] stack;
+        int top = -1;
 
-// Stack-based Strategy (LIFO)
-class StackStrategy implements PalindromeStrategy {
-
-        // Custom Stack
-        class CharStack {
-                char[] stack;
-                int top = -1;
-
-                CharStack(int size) {
-                        stack = new char[size];
-                }
-
-                void push(char ch) {
-                        stack[++top] = ch;
-                }
-
-                char pop() {
-                        return stack[top--];
-                }
+        CharStack(int size) {
+                stack = new char[size];
         }
 
-        public boolean check(String input) {
+        void push(char ch) {
+                stack[++top] = ch;
+        }
+
+        char pop() {
+                return stack[top--];
+        }
+}
+
+public class PalindromeCheckerApp {
+
+        // Method 1: Two Pointer
+        public static boolean twoPointerCheck(String input) {
+                int start = 0, end = input.length() - 1;
+
+                while (start < end) {
+                        if (input.charAt(start) != input.charAt(end)) {
+                                return false;
+                        }
+                        start++;
+                        end--;
+                }
+                return true;
+        }
+
+        // Method 2: Stack
+        public static boolean stackCheck(String input) {
                 int n = input.length();
                 CharStack stack = new CharStack(n);
 
-                // Push all characters
                 for (int i = 0; i < n; i++) {
                         stack.push(input.charAt(i));
                 }
 
-                // Compare while popping
                 for (int i = 0; i < n; i++) {
                         if (input.charAt(i) != stack.pop()) {
                                 return false;
                         }
                 }
-
                 return true;
         }
-}
 
-// Deque-based Strategy (Front & Rear comparison)
-class DequeStrategy implements PalindromeStrategy {
+        // Method 3: Recursion
+        public static boolean recursiveCheck(String str, int start, int end) {
+                if (start >= end) return true;
 
-        // Custom Deque
-        class CharDeque {
-                char[] deque;
-                int front = -1, rear = 0, size = 0, capacity;
+                if (str.charAt(start) != str.charAt(end)) return false;
 
-                CharDeque(int capacity) {
-                        this.capacity = capacity;
-                        deque = new char[capacity];
-                }
-
-                void insertRear(char ch) {
-                        if (size == 0) {
-                                front = 0;
-                                rear = 0;
-                        } else {
-                                rear = (rear + 1) % capacity;
-                        }
-                        deque[rear] = ch;
-                        size++;
-                }
-
-                char deleteFront() {
-                        char ch = deque[front];
-                        front = (front + 1) % capacity;
-                        size--;
-                        return ch;
-                }
-
-                char deleteRear() {
-                        char ch = deque[rear];
-                        rear = (rear - 1 + capacity) % capacity;
-                        size--;
-                        return ch;
-                }
-
-                int getSize() {
-                        return size;
-                }
+                return recursiveCheck(str, start + 1, end - 1);
         }
-
-        public boolean check(String input) {
-                int n = input.length();
-                CharDeque deque = new CharDeque(n);
-
-                // Insert characters
-                for (int i = 0; i < n; i++) {
-                        deque.insertRear(input.charAt(i));
-                }
-
-                // Compare front and rear
-                while (deque.getSize() > 1) {
-                        if (deque.deleteFront() != deque.deleteRear()) {
-                                return false;
-                        }
-                }
-
-                return true;
-        }
-}
-
-// Context Class
-class PalindromeContext {
-        private PalindromeStrategy strategy;
-
-        public void setStrategy(PalindromeStrategy strategy) {
-                this.strategy = strategy;
-        }
-
-        public boolean execute(String input) {
-                return strategy.check(input);
-        }
-}
-
-// Main Class
-public class PalindromeCheckerApp {
 
         public static void main(String[] args) {
 
@@ -132,32 +67,32 @@ public class PalindromeCheckerApp {
                 System.out.print("Enter a string: ");
                 String input = scanner.nextLine();
 
-                System.out.println("Choose Strategy:");
-                System.out.println("1. Stack Based");
-                System.out.println("2. Deque Based");
+                // Two Pointer Timing
+                long start1 = System.nanoTime();
+                boolean result1 = twoPointerCheck(input);
+                long end1 = System.nanoTime();
 
-                int choice = scanner.nextInt();
+                // Stack Timing
+                long start2 = System.nanoTime();
+                boolean result2 = stackCheck(input);
+                long end2 = System.nanoTime();
 
-                PalindromeContext context = new PalindromeContext();
+                // Recursive Timing
+                long start3 = System.nanoTime();
+                boolean result3 = recursiveCheck(input, 0, input.length() - 1);
+                long end3 = System.nanoTime();
 
-                // Inject strategy at runtime
-                if (choice == 1) {
-                        context.setStrategy(new StackStrategy());
-                } else if (choice == 2) {
-                        context.setStrategy(new DequeStrategy());
-                } else {
-                        System.out.println("Invalid choice!");
-                        scanner.close();
-                        return;
-                }
+                // Output Results
+                System.out.println("\n=== Results ===");
 
-                boolean result = context.execute(input);
+                System.out.println("Two Pointer: " + (result1 ? "Palindrome" : "Not Palindrome")
+                        + " | Time: " + (end1 - start1) + " ns");
 
-                if (result) {
-                        System.out.println("The given string is a Palindrome.");
-                } else {
-                        System.out.println("The given string is NOT a Palindrome.");
-                }
+                System.out.println("Stack: " + (result2 ? "Palindrome" : "Not Palindrome")
+                        + " | Time: " + (end2 - start2) + " ns");
+
+                System.out.println("Recursion: " + (result3 ? "Palindrome" : "Not Palindrome")
+                        + " | Time: " + (end3 - start3) + " ns");
 
                 scanner.close();
         }
