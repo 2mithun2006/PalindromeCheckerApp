@@ -1,71 +1,85 @@
 import java.util.Scanner;
 
-// Custom Stack (LIFO)
-class CharStack {
-        private char[] stack;
-        private int top;
-        private int capacity;
-
-        public CharStack(int size) {
-                capacity = size;
-                stack = new char[capacity];
-                top = -1;
-        }
-
-        public void push(char ch) {
-                if (top == capacity - 1) {
-                        System.out.println("Stack Overflow");
-                        return;
-                }
-                stack[++top] = ch;
-        }
-
-        public char pop() {
-                if (top == -1) {
-                        System.out.println("Stack Underflow");
-                        return '\0';
-                }
-                return stack[top--];
-        }
-}
-
-// Custom Queue (FIFO)
-class CharQueue {
-        private char[] queue;
+// Custom Deque implementation using array
+class CharDeque {
+        private char[] deque;
         private int front, rear, size, capacity;
 
-        public CharQueue(int capacity) {
+        public CharDeque(int capacity) {
                 this.capacity = capacity;
-                queue = new char[capacity];
-                front = 0;
-                rear = -1;
+                deque = new char[capacity];
+                front = -1;
+                rear = 0;
                 size = 0;
         }
 
-        public void enqueue(char ch) {
+        // Insert at rear
+        public void insertRear(char ch) {
                 if (size == capacity) {
-                        System.out.println("Queue Overflow");
+                        System.out.println("Deque Overflow");
                         return;
                 }
-                rear = (rear + 1) % capacity;
-                queue[rear] = ch;
+
+                if (front == -1) {
+                        front = 0;
+                        rear = 0;
+                } else {
+                        rear = (rear + 1) % capacity;
+                }
+
+                deque[rear] = ch;
                 size++;
         }
 
-        public char dequeue() {
+        // Remove from front
+        public char deleteFront() {
                 if (size == 0) {
-                        System.out.println("Queue Underflow");
+                        System.out.println("Deque Underflow");
                         return '\0';
                 }
-                char ch = queue[front];
-                front = (front + 1) % capacity;
+
+                char ch = deque[front];
+
+                if (front == rear) {
+                        front = -1;
+                        rear = 0;
+                } else {
+                        front = (front + 1) % capacity;
+                }
+
                 size--;
                 return ch;
         }
+
+        // Remove from rear
+        public char deleteRear() {
+                if (size == 0) {
+                        System.out.println("Deque Underflow");
+                        return '\0';
+                }
+
+                char ch = deque[rear];
+
+                if (front == rear) {
+                        front = -1;
+                        rear = 0;
+                } else {
+                        rear = (rear - 1 + capacity) % capacity;
+                }
+
+                size--;
+                return ch;
+        }
+
+        public int getSize() {
+                return size;
+        }
 }
 
-public class PalindromeCheckerApp {
-        public static void main(String[] args){
+public class PalindromeCheckerApp{
+
+        public static void main(String[] args) {
+
                 Scanner scanner = new Scanner(System.in);
 
                 System.out.print("Enter a string: ");
@@ -73,24 +87,21 @@ public class PalindromeCheckerApp {
 
                 int length = input.length();
 
-                CharStack stack = new CharStack(length);
-                CharQueue queue = new CharQueue(length);
+                CharDeque deque = new CharDeque(length);
 
-                // Push to stack and enqueue to queue
+                // Insert all characters into deque
                 for (int i = 0; i < length; i++) {
-                        char ch = input.charAt(i);
-                        stack.push(ch);     // LIFO
-                        queue.enqueue(ch);  // FIFO
+                        deque.insertRear(input.charAt(i));
                 }
 
                 boolean isPalindrome = true;
 
-                // Compare dequeue (queue) vs pop (stack)
-                for (int i = 0; i < length; i++) {
-                        char fromQueue = queue.dequeue();
-                        char fromStack = stack.pop();
+                // Compare front and rear
+                while (deque.getSize() > 1) {
+                        char frontChar = deque.deleteFront();
+                        char rearChar = deque.deleteRear();
 
-                        if (fromQueue != fromStack) {
+                        if (frontChar != rearChar) {
                                 isPalindrome = false;
                                 break;
                         }
