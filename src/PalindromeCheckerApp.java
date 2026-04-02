@@ -1,82 +1,83 @@
 import java.util.Scanner;
 
-// Custom Deque implementation using array
-class CharDeque {
-        private char[] deque;
-        private int front, rear, size, capacity;
+// Node class for Singly Linked List
+class Node {
+        char data;
+        Node next;
 
-        public CharDeque(int capacity) {
-                this.capacity = capacity;
-                deque = new char[capacity];
-                front = -1;
-                rear = 0;
-                size = 0;
-        }
-
-        // Insert at rear
-        public void insertRear(char ch) {
-                if (size == capacity) {
-                        System.out.println("Deque Overflow");
-                        return;
-                }
-
-                if (front == -1) {
-                        front = 0;
-                        rear = 0;
-                } else {
-                        rear = (rear + 1) % capacity;
-                }
-
-                deque[rear] = ch;
-                size++;
-        }
-
-        // Remove from front
-        public char deleteFront() {
-                if (size == 0) {
-                        System.out.println("Deque Underflow");
-                        return '\0';
-                }
-
-                char ch = deque[front];
-
-                if (front == rear) {
-                        front = -1;
-                        rear = 0;
-                } else {
-                        front = (front + 1) % capacity;
-                }
-
-                size--;
-                return ch;
-        }
-
-        // Remove from rear
-        public char deleteRear() {
-                if (size == 0) {
-                        System.out.println("Deque Underflow");
-                        return '\0';
-                }
-
-                char ch = deque[rear];
-
-                if (front == rear) {
-                        front = -1;
-                        rear = 0;
-                } else {
-                        rear = (rear - 1 + capacity) % capacity;
-                }
-
-                size--;
-                return ch;
-        }
-
-        public int getSize() {
-                return size;
+        public Node(char data) {
+                this.data = data;
+                this.next = null;
         }
 }
 
-public class PalindromeCheckerApp{
+public class PalindromeCheckerApp {
+
+        // Insert node at end
+        public static Node insert(Node head, char data) {
+                Node newNode = new Node(data);
+
+                if (head == null) {
+                        return newNode;
+                }
+
+                Node temp = head;
+                while (temp.next != null) {
+                        temp = temp.next;
+                }
+
+                temp.next = newNode;
+                return head;
+        }
+
+        // Reverse linked list
+        public static Node reverse(Node head) {
+                Node prev = null;
+                Node current = head;
+                Node next;
+
+                while (current != null) {
+                        next = current.next;
+                        current.next = prev;
+                        prev = current;
+                        current = next;
+                }
+
+                return prev;
+        }
+
+        // Palindrome check using linked list
+        public static boolean isPalindrome(Node head) {
+                if (head == null || head.next == null) {
+                        return true;
+                }
+
+                // Step 1: Find middle using fast & slow pointer
+                Node slow = head;
+                Node fast = head;
+
+                while (fast != null && fast.next != null) {
+                        slow = slow.next;
+                        fast = fast.next.next;
+                }
+
+                // Step 2: Reverse second half
+                Node secondHalf = reverse(slow);
+
+                // Step 3: Compare first half and reversed second half
+                Node firstHalf = head;
+                Node tempSecond = secondHalf;
+
+                while (tempSecond != null) {
+                        if (firstHalf.data != tempSecond.data) {
+                                return false;
+                        }
+                        firstHalf = firstHalf.next;
+                        tempSecond = tempSecond.next;
+                }
+
+                return true;
+        }
 
         public static void main(String[] args) {
 
@@ -85,30 +86,15 @@ public class PalindromeCheckerApp{
                 System.out.print("Enter a string: ");
                 String input = scanner.nextLine();
 
-                int length = input.length();
+                Node head = null;
 
-                CharDeque deque = new CharDeque(length);
-
-                // Insert all characters into deque
-                for (int i = 0; i < length; i++) {
-                        deque.insertRear(input.charAt(i));
+                // Convert string to linked list
+                for (int i = 0; i < input.length(); i++) {
+                        head = insert(head, input.charAt(i));
                 }
 
-                boolean isPalindrome = true;
-
-                // Compare front and rear
-                while (deque.getSize() > 1) {
-                        char frontChar = deque.deleteFront();
-                        char rearChar = deque.deleteRear();
-
-                        if (frontChar != rearChar) {
-                                isPalindrome = false;
-                                break;
-                        }
-                }
-
-                // Output result
-                if (isPalindrome) {
+                // Check palindrome
+                if (isPalindrome(head)) {
                         System.out.println("The given string is a Palindrome.");
                 } else {
                         System.out.println("The given string is NOT a Palindrome.");
